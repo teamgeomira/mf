@@ -251,3 +251,13 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; 
   .node > .row .na { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* PDF.js-visning */
+.mf-pdf { width: 100%; height: 100%; display: flex; flex-direction: column; background: #3a3650; border-radius: 10px; overflow: hidden; }
+.mf-pdf-tools { display: flex; align-items: center; gap: 4px; padding: 6px 10px; background: rgba(0,0,0,.25); color: #fff; font-size: .8rem; }
+.mf-pdf-tools .icon-btn { color: rgba(255,255,255,.85); width: 30px; height: 30px; }
+.mf-pdf-tools .icon-btn:hover { background: rgba(255,255,255,.12); color: #fff; border-color: transparent; }
+.mf-pdf-zoom { min-width: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+.mf-pdf-pages { margin-left: auto; color: rgba(255,255,255,.7); }
+.mf-pdf-pagesbox { flex: 1; overflow: auto; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.mf-pdf-pagesbox canvas { background: #fff; box-shadow: 0 6px 20px rgba(0,0,0,.35); border-radius: 2px; max-width: none; }
