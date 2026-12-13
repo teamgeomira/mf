@@ -1,0 +1,26 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "foretag": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "underlag": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "folder_structure": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "mangder": {
+      ".read": true,
+      ".write": true
+    },
+    "companies": {
+      ".read": true,
+      ".write": true
+    }
+  }
+}
