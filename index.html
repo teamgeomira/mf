@@ -1,689 +1,185 @@
 <!DOCTYPE html>
 <html lang="sv">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Ladda upp & hantera underlag</title>
-    <link rel="icon" type="image/png" href="favicon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Inter', sans-serif; background: linear-gradient(145deg, #eef3fc 0%, #e0e9f2 100%); padding: 2rem; color: #1b2f44; min-height: 100vh; }
-        .container { max-width: 1300px; margin: 0 auto; }
-        .header { text-align: center; margin-bottom: 2rem; }
-        .header h1 { font-size: 2rem; background: linear-gradient(120deg, #0b4b6e, #1f7ea3); background-clip: text; -webkit-background-clip: text; color: transparent; }
-        .card { background: white; border-radius: 1.5rem; padding: 2rem; margin-bottom: 1.5rem; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
-        .form-group { margin-bottom: 1.5rem; }
-        label { display: block; font-weight: 600; margin-bottom: 0.5rem; color: #2c5a74; }
-        input[type="text"], input[type="file"], select { width: 100%; padding: 0.8rem 1rem; border: 2px solid #cbdde9; border-radius: 1rem; font-family: 'Inter', sans-serif; font-size: 1rem; transition: 0.2s; }
-        input:focus, select:focus { outline: none; border-color: #2c7cb6; }
-        .searchable-select { position: relative; }
-        .searchable-select input { width: 100%; padding: 0.8rem 1rem; border: 2px solid #cbdde9; border-radius: 1rem; }
-        .searchable-select-dropdown { position: absolute; top: 100%; left: 0; right: 0; background: white; border: 2px solid #cbdde9; border-top: none; border-radius: 0 0 1rem 1rem; max-height: 250px; overflow-y: auto; z-index: 100; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-        .searchable-select-dropdown div { padding: 0.8rem 1rem; cursor: pointer; border-bottom: 1px solid #eef3fc; }
-        .searchable-select-dropdown div:hover { background: #eef3fc; }
-        .scroll-control { text-align: center; padding: 0.5rem; background: #f8fafc; border-top: 1px solid #cbdde9; font-size: 0.75rem; cursor: pointer; }
-        .btn-primary, .btn-secondary, .btn-danger, .btn-success { border: none; padding: 0.8rem 1.5rem; border-radius: 2rem; font-weight: 600; cursor: pointer; font-size: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; }
-        .btn-primary { background: #2c7cb6; color: white; }
-        .btn-primary:hover { background: #1f5a82; }
-        .btn-secondary { background: #e2e8f0; color: #2c3e50; }
-        .btn-secondary:hover { background: #cbd5e1; }
-        .btn-danger { background: #fee2e2; color: #b91c2c; }
-        .btn-danger:hover { background: #fecaca; }
-        .btn-success { background: #10b981; color: white; }
-        .progress-bar { background: #d9e5f0; border-radius: 20px; height: 8px; margin: 1rem 0; overflow: hidden; }
-        .progress-fill { background: linear-gradient(90deg, #2c7cb6, #4ca0d0); width: 0%; height: 100%; transition: width 0.3s; }
-        .result-link { background: #eef3fc; padding: 1rem; border-radius: 1rem; margin-top: 1rem; display: none; }
-        .code-badge { background: #e67e22; color: white; padding: 0.3rem 0.8rem; border-radius: 2rem; font-family: monospace; font-size: 0.9rem; display: inline-block; }
-        .existing-files-section { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2edf5; }
-        .file-item-existing { background: #f0f6fc; padding: 0.7rem 1rem; border-radius: 0.8rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
-        .row-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
-        .toolbar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; align-items: center; background: #f8fafc; padding: 0.8rem; border-radius: 1rem; }
-        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1a2f3e; color: white; padding: 10px 24px; border-radius: 40px; font-size: 0.85rem; opacity: 0; transition: opacity 0.2s; pointer-events: none; z-index: 1000; }
-        .flex-buttons { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; }
-        /* Dölj den gamla uppladdningsdelen */
-        #oldUploadSection {
-            display: none;
-        }
-        @media (max-width: 768px) { body { padding: 1rem; } .card { padding: 1.5rem; } }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>MF Underlag – Ladda upp & hantera underlag</title>
+  <meta name="description" content="Team Geomira – ladda upp, organisera och dela underlag per företag, projekt, leverantör, del och kod.">
+  <meta name="theme-color" content="#7030a0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="icon" href="assets/icon-64.png" sizes="64x64" type="image/png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/400.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/500.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/600.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/700.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/mf.css">
+  <script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.1/firebase-database-compat.js"></script>
 </head>
 <body>
-<div class="container">
-    <div class="header">
-        <h1><i class="fas fa-folder-open"></i> <i class="fas fa-cloud-upload-alt"></i> Ladda upp & hantera underlag</h1>
-        <p>Företag → Projekt → Leverantör → Del → Kod – hantera filer och mappar</p>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="./">
+        <img src="assets/icon-64.png" alt="">
+        <div>
+          <div class="brand-name">MF <b>Underlag</b></div>
+          <div class="brand-sub">Team Geomira AB</div>
+        </div>
+      </a>
+      <div class="top-actions">
+        <span class="status-dot" id="conn">Ansluter …</span>
+        <a class="app-link hide-sm" href="https://teamgeomira.github.io/Tidbok/" target="_blank" rel="noopener"><i class="fas fa-clock"></i>Tidbok</a>
+        <a class="app-link hide-sm" href="https://teamgeomira.github.io/Korjournal/" target="_blank" rel="noopener"><i class="fas fa-car-side"></i>Korjournal</a>
+      </div>
     </div>
+  </header>
 
-    <div class="card">
+  <main class="page">
+    <div class="wrap">
+      <div class="page-head">
+        <div>
+          <div class="eyebrow">Mängdförteckning · underlag</div>
+          <h1 class="page-title">Ladda upp & hantera underlag</h1>
+          <div class="muted" style="font-size:.9rem">Företag → Projekt → Leverantör → Del → Kod</div>
+        </div>
         <div class="toolbar">
-            <button id="hanteraBtn" class="btn-success"><i class="fas fa-database"></i> Hantera struktur</button>
-            <button id="laddaBefintligaBtn" class="btn-secondary"><i class="fas fa-sync-alt"></i> Ladda befintliga filer</button>
-            <button id="kopieraVisningsLankBtn" class="btn-secondary"><i class="fas fa-link"></i> Kopiera visningslänk</button>
+          <div class="tabs" role="tablist">
+            <button class="tab active" role="tab" data-view="work" aria-selected="true"><i class="fas fa-folder-open"></i>Underlag</button>
+            <button class="tab" role="tab" data-view="explore" aria-selected="false"><i class="fas fa-layer-group"></i>Alla underlag</button>
+          </div>
+          <button class="btn btn-outline" id="btnTree"><i class="fas fa-sitemap"></i><span class="hide-sm">Hantera struktur</span></button>
+        </div>
+      </div>
+
+      <!-- ===== Vy: arbeta med en kod ===== -->
+      <section id="view-work">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><span class="ico"><i class="fas fa-filter"></i></span>Välj kod</h2>
+            <span class="hint">Tips: använd <b>+</b> för att lägga till ett nytt värde direkt på nivån</span>
+          </div>
+          <div class="card-body">
+            <div class="picker" id="picker"></div>
+          </div>
         </div>
 
-        <div class="row-5">
-            <div class="form-group">
-                <label><i class="fas fa-building"></i> Företag</label>
-                <div class="searchable-select" id="foretagSelectContainer">
-                    <input type="text" id="foretagSok" placeholder="Sök eller välj företag..." autocomplete="off">
-                    <div id="foretagDropdown" class="searchable-select-dropdown"></div>
-                </div>
-                <input type="hidden" id="foretagValt">
+        <div class="grid-main">
+          <div class="card" id="codePanel" hidden>
+            <div class="card-head">
+              <div style="display:grid;gap:8px;min-width:0">
+                <div class="crumbs" id="crumbs"></div>
+                <div class="stats" id="stats"></div>
+              </div>
+              <div class="toolbar">
+                <button class="btn btn-outline btn-sm" id="btnCopyLink"><i class="fas fa-link"></i>Kopiera visningslänk</button>
+                <a class="btn btn-outline btn-sm" id="btnOpenViewer" target="_blank" rel="noopener"><i class="fas fa-eye"></i>Öppna visare</a>
+                <button class="icon-btn" id="btnReload" title="Uppdatera"><i class="fas fa-rotate"></i></button>
+              </div>
             </div>
-            <div class="form-group">
-                <label><i class="fas fa-project-diagram"></i> Projekt</label>
-                <div class="searchable-select" id="projektSelectContainer">
-                    <input type="text" id="projektSok" placeholder="Sök eller välj projekt..." autocomplete="off" disabled>
-                    <div id="projektDropdown" class="searchable-select-dropdown"></div>
+            <div class="card-body" style="display:grid;gap:18px">
+              <div>
+                <label class="label" for="desc"><i class="fas fa-align-left"></i>Beskrivning (visas i visaren)</label>
+                <div style="display:flex;gap:8px">
+                  <input class="mf-input" id="desc" type="text" placeholder="Vad innehåller underlaget?" maxlength="500">
+                  <button class="btn btn-outline" id="btnSaveDesc"><i class="fas fa-floppy-disk"></i><span class="hide-sm">Spara</span></button>
                 </div>
-                <input type="hidden" id="projektValt">
-            </div>
-            <div class="form-group">
-                <label><i class="fas fa-truck"></i> Leverantör</label>
-                <div class="searchable-select" id="leverantorSelectContainer">
-                    <input type="text" id="leverantorSok" placeholder="Sök eller välj leverantör..." autocomplete="off" disabled>
-                    <div id="leverantorDropdown" class="searchable-select-dropdown"></div>
-                </div>
-                <input type="hidden" id="leverantorValt">
-            </div>
-            <div class="form-group">
-                <label><i class="fas fa-puzzle-piece"></i> Del</label>
-                <div class="searchable-select" id="delSelectContainer">
-                    <input type="text" id="delSok" placeholder="Sök eller välj del..." autocomplete="off" disabled>
-                    <div id="delDropdown" class="searchable-select-dropdown"></div>
-                </div>
-                <input type="hidden" id="delValt">
-            </div>
-            <div class="form-group">
-                <label><i class="fas fa-tag"></i> Kod</label>
-                <div class="searchable-select" id="kodSelectContainer">
-                    <input type="text" id="kodSok" placeholder="Sök eller välj kod..." autocomplete="off" disabled>
-                    <div id="kodDropdown" class="searchable-select-dropdown"></div>
-                </div>
-                <input type="hidden" id="kodValt">
-            </div>
-        </div>
+              </div>
 
-        <div class="form-group">
-            <label><i class="fas fa-file-alt"></i> Beskrivning (valfritt, sparas med filerna)</label>
-            <input type="text" id="beskrivningInput" placeholder="Vad innehåller filerna?">
-        </div>
-
-        <!-- Gamla uppladdningsdelen – gömd (behålls för folder-manager.js dropzone) -->
-        <div id="oldUploadSection" style="display: none;">
-            <div class="form-group">
-                <label><i class="fas fa-paperclip"></i> Välj nya filer att ladda upp</label>
-                <div class="dropzone" id="dropzone">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                    <p>Dra och släpp filer hit</p>
-                    <small>Alla format stöds: PDF, DWG, ZIP, JPG, PNG, MP4, DOCX, XLSX</small>
-                    <div class="btn-secondary" style="display: inline-block; margin-top: 10px; padding: 0.5rem 1rem;">
-                        <i class="fas fa-folder-open"></i> Välj filer
-                    </div>
+              <div>
+                <div class="upload-row">
+                  <div>
+                    <label class="label" for="target"><i class="fas fa-folder-tree"></i>Ladda upp till</label>
+                    <select class="mf-input" id="target"></select>
+                  </div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button class="btn btn-outline" id="btnNewFolder"><i class="fas fa-folder-plus"></i>Ny mapp</button>
+                    <button class="btn btn-outline" id="btnPickDir"><i class="fas fa-folder-open"></i>Hel mapp</button>
+                  </div>
                 </div>
-                <input type="file" id="filInput" multiple style="display:none">
-            </div>
-            <div id="filLista" class="file-list"></div>
-            <div class="progress-bar" id="framstegsBar" style="display: none;">
-                <div class="progress-fill" id="framstegsFyllning"></div>
-            </div>
-            <div class="flex-buttons">
-                <button id="laddaUppBtn" class="btn-primary"><i class="fas fa-upload"></i> Ladda upp nya filer</button>
-                <button id="rensaBtn" class="btn-secondary"><i class="fas fa-trash-alt"></i> Rensa valda filer</button>
-            </div>
-        </div>
+                <div class="drop" id="drop" tabindex="0" role="button" aria-label="Välj filer att ladda upp">
+                  <i class="fas fa-cloud-arrow-up big"></i>
+                  <h4>Dra och släpp filer här – eller klicka för att välja</h4>
+                  <p>PDF, DWG/DXF, bilder, video, Office, ZIP m.m. · Bilder/PDF max 10 MB · CAD/ZIP max 10 MB · Video max 100 MB</p>
+                </div>
+                <input type="file" id="fileInput" multiple hidden>
+                <input type="file" id="dirInput" multiple webkitdirectory hidden>
+                <div class="queue" id="queue"></div>
+              </div>
 
-        <div id="resultatContainer" class="result-link"></div>
+              <div>
+                <div class="toolbar" style="margin-bottom:12px">
+                  <div class="search"><i class="fas fa-magnifying-glass"></i><input class="mf-input" id="fileSearch" type="search" placeholder="Sök fil …"></div>
+                  <div class="seg" role="group" aria-label="Visning">
+                    <button data-layout="list" class="active" title="Lista"><i class="fas fa-list"></i></button>
+                    <button data-layout="grid" title="Rutnät"><i class="fas fa-grip"></i></button>
+                  </div>
+                  <button class="btn btn-ghost btn-sm" id="btnToggleAll"><i class="fas fa-up-down"></i>Fäll ut/ihop</button>
+                </div>
+                <div id="fileArea"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="emptyPanel">
+            <div class="empty">
+              <i class="fas fa-hand-pointer"></i>
+              <h4>Välj företag, projekt, leverantör, del och kod</h4>
+              <p>Därefter kan du ladda upp filer, skapa mappar och dela en visningslänk.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== Vy: alla underlag ===== -->
+      <section id="view-explore" hidden>
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title"><span class="ico"><i class="fas fa-database"></i></span>Alla underlag i databasen</h2>
+            <div class="toolbar">
+              <div class="search" style="min-width:260px"><i class="fas fa-magnifying-glass"></i><input class="mf-input" id="exSearch" type="search" placeholder="Sök företag, projekt, kod …"></div>
+              <button class="icon-btn" id="btnExReload" title="Uppdatera"><i class="fas fa-rotate"></i></button>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="hint" style="margin-bottom:12px">Här visas alla koder som har filer – även äldre underlag (3 nivåer) och koder som inte längre finns i strukturen. Inget döljs.</p>
+            <div class="ex-list" id="exList"></div>
+          </div>
+        </div>
+      </section>
     </div>
+  </main>
 
-    <!-- Befintliga filer för vald kod -->
-    <div class="card" id="befintligaFilerKort" style="display: none;">
-        <h3><i class="fas fa-history"></i> Befintliga filer för denna kod</h3>
-        <div id="befintligaFilerLista"></div>
-        <div class="flex-buttons" style="margin-top: 1rem;">
-            <button id="taBortKodBtn" class="btn-danger" style="display: none;"><i class="fas fa-trash"></i> Ta bort hela koden (alla filer)</button>
-            <button id="uppdateraBefintligaBtn" class="btn-secondary"><i class="fas fa-sync-alt"></i> Uppdatera lista</button>
+  <!-- Strukturhantering -->
+  <div class="modal-lg" id="treeModal" role="dialog" aria-modal="true" aria-labelledby="treeTitle">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title" id="treeTitle"><span class="ico"><i class="fas fa-sitemap"></i></span>Hantera struktur</h2>
+        <div class="toolbar">
+          <div class="search" style="min-width:220px"><i class="fas fa-magnifying-glass"></i><input class="mf-input" id="treeSearch" type="search" placeholder="Filtrera …"></div>
+          <button class="btn btn-primary btn-sm" id="btnAddCompany"><i class="fas fa-plus"></i>Nytt företag</button>
+          <button class="icon-btn" id="btnTreeClose" title="Stäng (Esc)"><i class="fas fa-xmark"></i></button>
         </div>
+      </div>
+      <div class="card-body">
+        <p class="hint" style="margin-bottom:10px">Byte av namn flyttar även filerna. Att ta bort en nivå raderar <b>inga filer</b> – de finns kvar under ”Alla underlag”.</p>
+        <div class="tree" id="tree"></div>
+      </div>
     </div>
-</div>
+  </div>
 
-<div id="toastMeddelande" class="toast">✅ Klart</div>
+  <footer class="foot">
+    <div class="wrap">
+      <span>© <span id="year"></span> Team Geomira AB · MF Underlag v2.0</span>
+      <span><a href="https://geomira.se/" target="_blank" rel="noopener">geomira.se</a></span>
+    </div>
+  </footer>
 
-<script src="foretag-projekt-leverantor-del.js"></script>
-<script>
-    // ========== FIREBASE KONFIGURATION ==========
-    const firebaseConfig = {
-        apiKey: "AIzaSyBLEjSvzn2nDPTirWF765bPpb6cEo_WnoE",
-        authDomain: "underlag01.firebaseapp.com",
-        databaseURL: "https://underlag01-default-rtdb.europe-west1.firebasedatabase.app",
-        projectId: "underlag01",
-        storageBucket: "underlag01.firebasestorage.app",
-        messagingSenderId: "279884641652",
-        appId: "1:279884641652:web:f29d85d8f05bb102292821",
-        measurementId: "G-TLZBHBYQBY"
-    };
-    
-    firebase.initializeApp(firebaseConfig);
-    const databas = firebase.database();
-    
-    initieraHierarki(databas, uppdateraEfterAndring);
-    
-    // Cloudinary
-    const MOLN_NAMN = "dc1zqri3o";
-    const UPP_LADDNINGSPRESET = "team01";
-    const HUVUDKATALOG = "underlag";
-    
-    function rensaForFirebase(str) {
-        if (!str) return '';
-        return str.replace(/\./g, '-').replace(/[#$\[\]\/]/g, '_').replace(/\s+/g, '_');
-    }
-    
-    function hamtaSokvag(foretag, projekt, leverantor, del, kod) {
-        return `underlag/${rensaForFirebase(foretag)}/${rensaForFirebase(projekt)}/${rensaForFirebase(leverantor)}/${rensaForFirebase(del)}/${rensaForFirebase(kod)}`;
-    }
-    
-    // DOM-element
-    const foretagSok = document.getElementById('foretagSok');
-    const foretagDropdown = document.getElementById('foretagDropdown');
-    const foretagValt = document.getElementById('foretagValt');
-    const projektSok = document.getElementById('projektSok');
-    const projektDropdown = document.getElementById('projektDropdown');
-    const projektValt = document.getElementById('projektValt');
-    const leverantorSok = document.getElementById('leverantorSok');
-    const leverantorDropdown = document.getElementById('leverantorDropdown');
-    const leverantorValt = document.getElementById('leverantorValt');
-    const delSok = document.getElementById('delSok');
-    const delDropdown = document.getElementById('delDropdown');
-    const delValt = document.getElementById('delValt');
-    const kodSok = document.getElementById('kodSok');
-    const kodDropdown = document.getElementById('kodDropdown');
-    const kodValt = document.getElementById('kodValt');
-    const beskrivningInput = document.getElementById('beskrivningInput');
-    const befintligaFilerKort = document.getElementById('befintligaFilerKort');
-    const befintligaFilerLista = document.getElementById('befintligaFilerLista');
-    const taBortKodBtn = document.getElementById('taBortKodBtn');
-    const toast = document.getElementById('toastMeddelande');
-    const hanteraBtn = document.getElementById('hanteraBtn');
-    const laddaBefintligaBtn = document.getElementById('laddaBefintligaBtn');
-    const uppdateraBefintligaBtn = document.getElementById('uppdateraBefintligaBtn');
-    const kopieraVisningsLankBtn = document.getElementById('kopieraVisningsLankBtn');
-    
-    let nuvarandeData = null;
-    let foretagLimit = 10, projektLimit = 10, leverantorLimit = 10, delLimit = 10, kodLimit = 10;
-    let nuvarandeForetag = [], nuvarandeProjekt = [], nuvarandeLeverantorer = [], nuvarandeDelar = [], nuvarandeKoder = [];
-    
-    function visaToast(meddelande, arFel = false) {
-        toast.textContent = meddelande;
-        toast.style.backgroundColor = arFel ? "#b91c2c" : "#1a2f3e";
-        toast.style.opacity = "1";
-        setTimeout(() => toast.style.opacity = "0", 2500);
-    }
-    
-    function formateraStorlek(byte) {
-        if (byte === 0) return '0 B';
-        const enheter = ['B', 'KB', 'MB', 'GB'];
-        const i = Math.floor(Math.log(byte) / Math.log(1024));
-        return (byte / Math.pow(1024, i)).toFixed(2) + ' ' + enheter[i];
-    }
-    
-    function hamtaIkonOchFarg(filnamn) {
-        const ext = filnamn.split('.').pop().toLowerCase();
-        if (ext === 'pdf') return { ikon: 'fa-file-pdf', farg: '#e74c3c' };
-        if (ext === 'dwg' || ext === 'dxf') return { ikon: 'fa-draw-polygon', farg: '#e67e22' };
-        if (['jpg','jpeg','png','gif','webp','bmp','svg'].includes(ext)) return { ikon: 'fa-file-image', farg: '#3498db' };
-        if (['mp4','webm','mov','avi'].includes(ext)) return { ikon: 'fa-file-video', farg: '#9b59b6' };
-        if (['zip','rar','7z'].includes(ext)) return { ikon: 'fa-file-archive', farg: '#f39c12' };
-        if (['doc','docx'].includes(ext)) return { ikon: 'fa-file-word', farg: '#2980b9' };
-        if (['xls','xlsx','csv'].includes(ext)) return { ikon: 'fa-file-excel', farg: '#27ae60' };
-        return { ikon: 'fa-file', farg: '#5a8eb0' };
-    }
-    
-    function escapeHtml(str) {
-        if (!str) return '';
-        return str.replace(/[&<>]/g, m => m === '&' ? '&amp;' : m === '<' ? '&lt;' : '&gt;');
-    }
-    
-    // ========== RULLGARDINER (hierarki) ==========
-    async function uppdateraForetagDropdown() {
-        const sokeTerm = foretagSok.value.toLowerCase();
-        let foretag = await filtreraForetag(sokeTerm);
-        nuvarandeForetag = foretag;
-        const visade = foretag.slice(0, foretagLimit);
-        const harFler = foretag.length > foretagLimit;
-        if (visade.length === 0 && sokeTerm) {
-            foretagDropdown.innerHTML = '<div style="color:#999;">Inget företag hittades. Klicka på "Hantera struktur".</div>';
-        } else {
-            let html = visade.map(f => `<div data-value="${escapeHtml(f)}">${escapeHtml(f)}</div>`).join('');
-            if (harFler) html += `<div class="scroll-control" id="foretagVisaFler">➕ Visa fler (${foretag.length - foretagLimit} fler)</div>`;
-            else if (foretag.length > 10) html += `<div class="scroll-control" id="foretagVisaFarre">➖ Visa färre</div>`;
-            foretagDropdown.innerHTML = html;
-        }
-        foretagDropdown.querySelectorAll('div[data-value]').forEach(div => {
-            div.addEventListener('click', async () => {
-                const val = div.dataset.value;
-                foretagSok.value = val;
-                foretagValt.value = val;
-                foretagDropdown.style.display = 'none';
-                await uppdateraProjektEfterForetag(val);
-                await laddaBefintligaFiler();
-            });
-        });
-        const flerBtn = foretagDropdown.querySelector('#foretagVisaFler');
-        if (flerBtn) flerBtn.addEventListener('click', () => { foretagLimit += 20; uppdateraForetagDropdown(); });
-        const farreBtn = foretagDropdown.querySelector('#foretagVisaFarre');
-        if (farreBtn) farreBtn.addEventListener('click', () => { foretagLimit = 10; uppdateraForetagDropdown(); });
-        
-        // AUTO-VÄLJ FÖRSTA FÖRETAGET
-        if (foretag.length > 0 && !foretagValt.value) {
-            const forstaForetag = foretag[0];
-            foretagSok.value = forstaForetag;
-            foretagValt.value = forstaForetag;
-            await uppdateraProjektEfterForetag(forstaForetag);
-        }
-    }
-    
-    async function uppdateraProjektEfterForetag(foretag) {
-        if (!foretag) { 
-            projektSok.disabled = true; 
-            projektValt.value = ''; 
-            leverantorSok.disabled = true; 
-            leverantorValt.value = ''; 
-            delSok.disabled = true; 
-            delValt.value = ''; 
-            kodSok.disabled = true; 
-            kodValt.value = ''; 
-            return; 
-        }
-        const projekt = await hamtaProjekt(foretag);
-        nuvarandeProjekt = projekt;
-        projektSok.disabled = false;
-        await uppdateraProjektDropdown();
-        
-        // AUTO-VÄLJ FÖRSTA PROJEKTET
-        if (projekt.length > 0 && !projektValt.value) {
-            const forstaProjekt = projekt[0];
-            projektSok.value = forstaProjekt;
-            projektValt.value = forstaProjekt;
-            await uppdateraLeverantörEfterProjekt(foretag, forstaProjekt);
-        }
-    }
-    
-    async function uppdateraProjektDropdown() {
-        if (!foretagValt.value) { 
-            projektSok.disabled = true; 
-            projektDropdown.innerHTML = ''; 
-            return; 
-        }
-        const sokeTerm = projektSok.value.toLowerCase();
-        let projekt = nuvarandeProjekt;
-        const filtrerade = sokeTerm ? projekt.filter(p => p.toLowerCase().includes(sokeTerm)) : projekt;
-        const visade = filtrerade.slice(0, projektLimit);
-        const harFler = filtrerade.length > projektLimit;
-        if (visade.length === 0 && sokeTerm) {
-            projektDropdown.innerHTML = '<div style="color:#999;">Inget projekt hittades.</div>';
-        } else {
-            let html = visade.map(p => `<div data-value="${escapeHtml(p)}">${escapeHtml(p)}</div>`).join('');
-            if (harFler) html += `<div class="scroll-control" id="projektVisaFler">➕ Visa fler (${filtrerade.length - projektLimit} fler)</div>`;
-            else if (filtrerade.length > 10) html += `<div class="scroll-control" id="projektVisaFarre">➖ Visa färre</div>`;
-            projektDropdown.innerHTML = html;
-        }
-        projektDropdown.querySelectorAll('div[data-value]').forEach(div => {
-            div.addEventListener('click', async () => {
-                const val = div.dataset.value;
-                projektSok.value = val;
-                projektValt.value = val;
-                projektDropdown.style.display = 'none';
-                await uppdateraLeverantörEfterProjekt(foretagValt.value, val);
-                await laddaBefintligaFiler();
-            });
-        });
-        const flerBtn = projektDropdown.querySelector('#projektVisaFler');
-        if (flerBtn) flerBtn.addEventListener('click', () => { projektLimit += 20; uppdateraProjektDropdown(); });
-        const farreBtn = projektDropdown.querySelector('#projektVisaFarre');
-        if (farreBtn) farreBtn.addEventListener('click', () => { projektLimit = 10; uppdateraProjektDropdown(); });
-    }
-    
-    async function uppdateraLeverantörEfterProjekt(foretag, projekt) {
-        if (!foretag || !projekt) { 
-            leverantorSok.disabled = true; 
-            leverantorValt.value = ''; 
-            delSok.disabled = true; 
-            delValt.value = ''; 
-            kodSok.disabled = true; 
-            kodValt.value = ''; 
-            return; 
-        }
-        const leverantorer = await hamtaLeverantörer(foretag, projekt);
-        nuvarandeLeverantorer = leverantorer;
-        leverantorSok.disabled = false;
-        await uppdateraLeverantörDropdown();
-        
-        // AUTO-VÄLJ FÖRSTA LEVERANTÖREN
-        if (leverantorer.length > 0 && !leverantorValt.value) {
-            const forstaLeverantor = leverantorer[0];
-            leverantorSok.value = forstaLeverantor;
-            leverantorValt.value = forstaLeverantor;
-            await uppdateraDelEfterLeverantör(foretag, projekt, forstaLeverantor);
-        }
-    }
-    
-    async function uppdateraLeverantörDropdown() {
-        if (!foretagValt.value || !projektValt.value) { 
-            leverantorSok.disabled = true; 
-            leverantorDropdown.innerHTML = ''; 
-            return; 
-        }
-        const sokeTerm = leverantorSok.value.toLowerCase();
-        let leverantorer = nuvarandeLeverantorer;
-        const filtrerade = sokeTerm ? leverantorer.filter(l => l.toLowerCase().includes(sokeTerm)) : leverantorer;
-        const visade = filtrerade.slice(0, leverantorLimit);
-        const harFler = filtrerade.length > leverantorLimit;
-        if (visade.length === 0 && sokeTerm) {
-            leverantorDropdown.innerHTML = '<div style="color:#999;">Ingen leverantör hittades.</div>';
-        } else {
-            let html = visade.map(l => `<div data-value="${escapeHtml(l)}">${escapeHtml(l)}</div>`).join('');
-            if (harFler) html += `<div class="scroll-control" id="leverantorVisaFler">➕ Visa fler (${filtrerade.length - leverantorLimit} fler)</div>`;
-            else if (filtrerade.length > 10) html += `<div class="scroll-control" id="leverantorVisaFarre">➖ Visa färre</div>`;
-            leverantorDropdown.innerHTML = html;
-        }
-        leverantorDropdown.querySelectorAll('div[data-value]').forEach(div => {
-            div.addEventListener('click', async () => {
-                const val = div.dataset.value;
-                leverantorSok.value = val;
-                leverantorValt.value = val;
-                leverantorDropdown.style.display = 'none';
-                await uppdateraDelEfterLeverantör(foretagValt.value, projektValt.value, val);
-                await laddaBefintligaFiler();
-            });
-        });
-        const flerBtn = leverantorDropdown.querySelector('#leverantorVisaFler');
-        if (flerBtn) flerBtn.addEventListener('click', () => { leverantorLimit += 20; uppdateraLeverantörDropdown(); });
-        const farreBtn = leverantorDropdown.querySelector('#leverantorVisaFarre');
-        if (farreBtn) farreBtn.addEventListener('click', () => { leverantorLimit = 10; uppdateraLeverantörDropdown(); });
-    }
-    
-    async function uppdateraDelEfterLeverantör(foretag, projekt, leverantor) {
-        if (!foretag || !projekt || !leverantor) { 
-            delSok.disabled = true; 
-            delValt.value = ''; 
-            kodSok.disabled = true; 
-            kodValt.value = ''; 
-            return; 
-        }
-        const delar = await hamtaDelar(foretag, projekt, leverantor);
-        nuvarandeDelar = delar;
-        delSok.disabled = false;
-        await uppdateraDelDropdown();
-        
-        // AUTO-VÄLJ FÖRSTA DELEN
-        if (delar.length > 0 && !delValt.value) {
-            const forstaDel = delar[0];
-            delSok.value = forstaDel;
-            delValt.value = forstaDel;
-            await uppdateraKodEfterDel(foretag, projekt, leverantor, forstaDel);
-        }
-    }
-    
-    async function uppdateraDelDropdown() {
-        if (!foretagValt.value || !projektValt.value || !leverantorValt.value) { 
-            delSok.disabled = true; 
-            delDropdown.innerHTML = ''; 
-            return; 
-        }
-        const sokeTerm = delSok.value.toLowerCase();
-        let delar = nuvarandeDelar;
-        const filtrerade = sokeTerm ? delar.filter(d => d.toLowerCase().includes(sokeTerm)) : delar;
-        const visade = filtrerade.slice(0, delLimit);
-        const harFler = filtrerade.length > delLimit;
-        if (visade.length === 0 && sokeTerm) {
-            delDropdown.innerHTML = '<div style="color:#999;">Ingen del hittades.</div>';
-        } else {
-            let html = visade.map(d => `<div data-value="${escapeHtml(d)}">${escapeHtml(d)}</div>`).join('');
-            if (harFler) html += `<div class="scroll-control" id="delVisaFler">➕ Visa fler (${filtrerade.length - delLimit} fler)</div>`;
-            else if (filtrerade.length > 10) html += `<div class="scroll-control" id="delVisaFarre">➖ Visa färre</div>`;
-            delDropdown.innerHTML = html;
-        }
-        delDropdown.querySelectorAll('div[data-value]').forEach(div => {
-            div.addEventListener('click', async () => {
-                const val = div.dataset.value;
-                delSok.value = val;
-                delValt.value = val;
-                delDropdown.style.display = 'none';
-                await uppdateraKodEfterDel(foretagValt.value, projektValt.value, leverantorValt.value, val);
-                await laddaBefintligaFiler();
-            });
-        });
-        const flerBtn = delDropdown.querySelector('#delVisaFler');
-        if (flerBtn) flerBtn.addEventListener('click', () => { delLimit += 20; uppdateraDelDropdown(); });
-        const farreBtn = delDropdown.querySelector('#delVisaFarre');
-        if (farreBtn) farreBtn.addEventListener('click', () => { delLimit = 10; uppdateraDelDropdown(); });
-    }
-    
-    async function uppdateraKodEfterDel(foretag, projekt, leverantor, del) {
-        if (!foretag || !projekt || !leverantor || !del) { 
-            kodSok.disabled = true; 
-            kodValt.value = ''; 
-            return; 
-        }
-        const koder = await hamtaKoder(foretag, projekt, leverantor, del);
-        nuvarandeKoder = koder;
-        kodSok.disabled = false;
-        await uppdateraKodDropdown();
-        
-        // AUTO-VÄLJ FÖRSTA KODEN
-        if (koder.length > 0 && !kodValt.value) {
-            const forstaKod = koder[0];
-            kodSok.value = forstaKod;
-            kodValt.value = forstaKod;
-            await laddaBefintligaFiler();
-        }
-    }
-    
-    async function uppdateraKodDropdown() {
-        if (!foretagValt.value || !projektValt.value || !leverantorValt.value || !delValt.value) { 
-            kodSok.disabled = true; 
-            kodDropdown.innerHTML = ''; 
-            return; 
-        }
-        const sokeTerm = kodSok.value.toLowerCase();
-        let koder = nuvarandeKoder;
-        const filtrerade = sokeTerm ? koder.filter(k => k.toLowerCase().includes(sokeTerm)) : koder;
-        const visade = filtrerade.slice(0, kodLimit);
-        const harFler = filtrerade.length > kodLimit;
-        if (visade.length === 0 && sokeTerm) {
-            kodDropdown.innerHTML = '<div style="color:#999;">Ingen kod hittades. Klicka på "Hantera struktur" för att lägga till koder.</div>';
-        } else {
-            let html = visade.map(k => `<div data-value="${escapeHtml(k)}">${escapeHtml(k)}</div>`).join('');
-            if (harFler) html += `<div class="scroll-control" id="kodVisaFler">➕ Visa fler (${filtrerade.length - kodLimit} fler)</div>`;
-            else if (filtrerade.length > 10) html += `<div class="scroll-control" id="kodVisaFarre">➖ Visa färre</div>`;
-            kodDropdown.innerHTML = html;
-        }
-        kodDropdown.querySelectorAll('div[data-value]').forEach(div => {
-            div.addEventListener('click', async () => {
-                const val = div.dataset.value;
-                kodSok.value = val;
-                kodValt.value = val;
-                kodDropdown.style.display = 'none';
-                await laddaBefintligaFiler();
-            });
-        });
-        const flerBtn = kodDropdown.querySelector('#kodVisaFler');
-        if (flerBtn) flerBtn.addEventListener('click', () => { kodLimit += 20; uppdateraKodDropdown(); });
-        const farreBtn = kodDropdown.querySelector('#kodVisaFarre');
-        if (farreBtn) farreBtn.addEventListener('click', () => { kodLimit = 10; uppdateraKodDropdown(); });
-    }
-    
-    function laggTillDropdownEventer() {
-        foretagSok.addEventListener('focus', () => { uppdateraForetagDropdown(); foretagDropdown.style.display = 'block'; });
-        foretagSok.addEventListener('input', () => { uppdateraForetagDropdown(); foretagDropdown.style.display = 'block'; });
-        projektSok.addEventListener('focus', () => { if (foretagValt.value) { uppdateraProjektDropdown(); projektDropdown.style.display = 'block'; } });
-        projektSok.addEventListener('input', () => { if (foretagValt.value) { uppdateraProjektDropdown(); projektDropdown.style.display = 'block'; } });
-        leverantorSok.addEventListener('focus', () => { if (foretagValt.value && projektValt.value) { uppdateraLeverantörDropdown(); leverantorDropdown.style.display = 'block'; } });
-        leverantorSok.addEventListener('input', () => { if (foretagValt.value && projektValt.value) { uppdateraLeverantörDropdown(); leverantorDropdown.style.display = 'block'; } });
-        delSok.addEventListener('focus', () => { if (foretagValt.value && projektValt.value && leverantorValt.value) { uppdateraDelDropdown(); delDropdown.style.display = 'block'; } });
-        delSok.addEventListener('input', () => { if (foretagValt.value && projektValt.value && leverantorValt.value) { uppdateraDelDropdown(); delDropdown.style.display = 'block'; } });
-        kodSok.addEventListener('focus', () => { if (foretagValt.value && projektValt.value && leverantorValt.value && delValt.value) { uppdateraKodDropdown(); kodDropdown.style.display = 'block'; } });
-        kodSok.addEventListener('input', () => { if (foretagValt.value && projektValt.value && leverantorValt.value && delValt.value) { uppdateraKodDropdown(); kodDropdown.style.display = 'block'; } });
-        document.addEventListener('click', (e) => {
-            if (!foretagSok.contains(e.target) && !foretagDropdown.contains(e.target)) foretagDropdown.style.display = 'none';
-            if (!projektSok.contains(e.target) && !projektDropdown.contains(e.target)) projektDropdown.style.display = 'none';
-            if (!leverantorSok.contains(e.target) && !leverantorDropdown.contains(e.target)) leverantorDropdown.style.display = 'none';
-            if (!delSok.contains(e.target) && !delDropdown.contains(e.target)) delDropdown.style.display = 'none';
-            if (!kodSok.contains(e.target) && !kodDropdown.contains(e.target)) kodDropdown.style.display = 'none';
-        });
-    }
-    
-    // Ladda befintliga filer
-    async function laddaBefintligData(foretag, projekt, leverantor, del, kod) {
-        if (!foretag || !projekt || !leverantor || !del || !kod) return null;
-        const sökväg = hamtaSokvag(foretag, projekt, leverantor, del, kod);
-        const snapshot = await databas.ref(sökväg).once('value');
-        return snapshot.val();
-    }
-    
-    async function laddaBefintligaFiler() {
-        const foretag = foretagValt.value;
-        const projekt = projektValt.value;
-        const leverantor = leverantorValt.value;
-        const del = delValt.value;
-        const kod = kodValt.value;
-        if (!foretag || !projekt || !leverantor || !del || !kod) {
-            befintligaFilerKort.style.display = 'none';
-            return;
-        }
-        nuvarandeData = await laddaBefintligData(foretag, projekt, leverantor, del, kod);
-        if (!nuvarandeData || !nuvarandeData.filer || Object.keys(nuvarandeData.filer).length === 0) {
-            befintligaFilerKort.style.display = 'none';
-            return;
-        }
-        befintligaFilerKort.style.display = 'block';
-        let html = '';
-        if (nuvarandeData.beskrivning) html += `<p><strong>Beskrivning:</strong> ${escapeHtml(nuvarandeData.beskrivning)}</p>`;
-        html += `<div style="margin-top: 1rem;">`;
-        for (const [filId, fil] of Object.entries(nuvarandeData.filer)) {
-            const { ikon, farg } = hamtaIkonOchFarg(fil.filnamn);
-            html += `
-                <div class="file-item-existing" data-filid="${filId}">
-                    <i class="fas ${ikon}" style="color:${farg}; font-size:1.2rem;"></i>
-                    <span class="file-name">${escapeHtml(fil.filnamn)}</span>
-                    <span class="file-size">${formateraStorlek(fil.storlek)}</span>
-                    <div style="display: flex; gap: 0.3rem;">
-                        <button class="btn-secondary" style="padding: 0.2rem 0.6rem; font-size:0.7rem;" onclick="window.open('${fil.visningsUrl}', '_blank')"><i class="fas fa-eye"></i> Visa</button>
-                        <button class="btn-danger taBortEnskildFil" data-filid="${filId}" style="padding: 0.2rem 0.6rem; font-size:0.7rem;"><i class="fas fa-trash"></i> Ta bort</button>
-                    </div>
-                </div>
-            `;
-        }
-        html += `</div>`;
-        befintligaFilerLista.innerHTML = html;
-        taBortKodBtn.style.display = 'inline-flex';
-        
-        document.querySelectorAll('.taBortEnskildFil').forEach(knapp => {
-            knapp.addEventListener('click', async () => {
-                const filId = knapp.dataset.filid;
-                if (confirm('Ta bort denna fil permanent?')) {
-                    await taBortEnskildFil(foretagValt.value, projektValt.value, leverantorValt.value, delValt.value, kodValt.value, filId);
-                }
-            });
-        });
-    }
-    
-    async function taBortEnskildFil(foretag, projekt, leverantor, del, kod, filId) {
-        const sökväg = hamtaSokvag(foretag, projekt, leverantor, del, kod);
-        await databas.ref(`${sökväg}/filer/${filId}`).remove();
-        visaToast('✅ Fil borttagen');
-        await laddaBefintligaFiler();
-    }
-    
-    async function taBortHelaKoden(foretag, projekt, leverantor, del, kod) {
-        if (!confirm(`⚠️ Är du säker? Du kommer att ta bort ALLA filer för koden ${kod}. Det går inte att ångra.`)) return;
-        const sökväg = hamtaSokvag(foretag, projekt, leverantor, del, kod);
-        await databas.ref(sökväg).remove();
-        visaToast('✅ Kod och alla filer borttagna');
-        befintligaFilerKort.style.display = 'none';
-        nuvarandeData = null;
-    }
-    
-    taBortKodBtn.addEventListener('click', async () => {
-        await taBortHelaKoden(foretagValt.value, projektValt.value, leverantorValt.value, delValt.value, kodValt.value);
-    });
-    
-    // Evenemang för knappar
-    hanteraBtn.addEventListener('click', () => {
-        visaModalHantering(uppdateraEfterAndring);
-    });
-    
-    laddaBefintligaBtn.addEventListener('click', () => {
-        laddaBefintligaFiler();
-    });
-    
-    uppdateraBefintligaBtn.addEventListener('click', () => {
-        laddaBefintligaFiler();
-    });
-    
-    // Kopiera visningslänk
-    kopieraVisningsLankBtn.addEventListener('click', async () => {
-        const foretag = foretagValt.value;
-        const projekt = projektValt.value;
-        const leverantor = leverantorValt.value;
-        const del = delValt.value;
-        const kod = kodValt.value;
-        if (!foretag || !projekt || !leverantor || !del || !kod) {
-            visaToast('❌ Välj först företag, projekt, leverantör, del och kod', true);
-            return;
-        }
-        let basUrl = window.location.href;
-        if (basUrl.includes('index.html')) basUrl = basUrl.replace('index.html', '');
-        if (!basUrl.endsWith('/')) basUrl += '/';
-        const länk = `${basUrl}viewer.html?company=${encodeURIComponent(foretag)}&project=${encodeURIComponent(projekt)}&supplier=${encodeURIComponent(leverantor)}&part=${encodeURIComponent(del)}&code=${encodeURIComponent(kod)}`;
-        try {
-            await navigator.clipboard.writeText(länk);
-            visaToast('✅ Visningslänk kopierad till urklipp');
-        } catch (err) {
-            visaToast('❌ Kunde inte kopiera länk', true);
-        }
-    });
-    
-    async function uppdateraEfterAndring() {
-        await uppdateraForetagDropdown();
-        
-        // Efter uppdateraForetagDropdown har redan auto-valt första företaget
-        if (foretagValt.value) {
-            await uppdateraProjektEfterForetag(foretagValt.value);
-        }
-        
-        if (foretagValt.value && projektValt.value) {
-            await uppdateraLeverantörEfterProjekt(foretagValt.value, projektValt.value);
-        }
-        
-        if (foretagValt.value && projektValt.value && leverantorValt.value) {
-            await uppdateraDelEfterLeverantör(foretagValt.value, projektValt.value, leverantorValt.value);
-        }
-        
-        if (foretagValt.value && projektValt.value && leverantorValt.value && delValt.value) {
-            await uppdateraKodEfterDel(foretagValt.value, projektValt.value, leverantorValt.value, delValt.value);
-        }
-        
-        await laddaBefintligaFiler();
-    }
-    
-    // ========== START ==========
-    laggTillDropdownEventer();
-    
-    // Ladda första gången och auto-välj första värden
-    (async function start() {
-        await uppdateraForetagDropdown();
-        // uppdateraForetagDropdown innehåller redan auto-val av första företag
-        // som sedan triggar kedjan av auto-val via uppdateraProjektEfterForetag etc.
-    })();
-    
-    console.log("✅ Admin redo – Firebase ansluten");
-</script>
-<script src="foretag-projekt-leverantor-del.js"></script>
-<script src="folder-manager.js"></script>
+  <script src="js/mf-core.js"></script>
+  <script src="js/mf-admin.js"></script>
 </body>
 </html>
