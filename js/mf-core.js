@@ -301,7 +301,7 @@
     body.innerHTML = '';
     if (!url) { body.innerHTML = '<div class="mf-preview-msg">Filen saknar länk.</div>'; return; }
     if (t.kind === 'pdf') {
-      body.innerHTML = `<iframe title="${esc(f.name)}" src="${esc(url)}#view=FitH"></iframe>`;
+      renderPdf(body, url, i);
     } else if (t.kind === 'image' && !['heic', 'tif', 'tiff'].includes(ext(f.name))) {
       body.innerHTML = `<img alt="${esc(f.name)}" src="${esc(url)}">`;
       const img = body.querySelector('img');
@@ -324,6 +324,60 @@
       body.innerHTML = msgFor(f, t); bindMsg(body, f);
     }
   }
+
+  // ---------- PDF via PDF.js (fungerar i alla webbläsare, även mobil) ----------
+  const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  let pdfjsReady = null;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (!pdfjsReady) pdfjsReady = new Promise((res, rej) => {
+      const sc = document.createElement('script'); sc.src = PDFJS + 'pdf.min.js';
+      sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; res(window.pdfjsLib); };
+      sc.onerror = () => { pdfjsReady = null; rej(new Error('PDF-visaren kunde inte laddas')); };
+      document.head.appendChild(sc);
+    });
+    return pdfjsReady;
+  }
+  async function renderPdf(body, url, idx) {
+    body.innerHTML = '<div class="mf-pdf"><div class="mf-pdf-tools"><button type="button" class="icon-btn" data-z="-" title="Zooma ut"><i class="fas fa-magnifying-glass-minus"></i></button><span class="mf-pdf-zoom">100 %</span><button type="button" class="icon-btn" data-z="+" title="Zooma in"><i class="fas fa-magnifying-glass-plus"></i></button><button type="button" class="icon-btn" data-z="fit" title="Anpassa till bredd"><i class="fas fa-arrows-left-right-to-line"></i></button><span class="mf-pdf-pages"></span></div><div class="mf-pdf-pagesbox"><div class="mf-preview-msg" style="margin:40px auto"><i class="fas fa-spinner fa-spin" style="color:var(--gm-purple)"></i><p>Öppnar PDF …</p></div></div></div>';
+    const box = body.querySelector('.mf-pdf-pagesbox');
+    try {
+      const lib = await loadPdfJs();
+      const doc = await lib.getDocument({ url, withCredentials: false }).promise;
+      if (pv._i !== idx) return;
+      body.querySelector('.mf-pdf-pages').textContent = doc.numPages + (doc.numPages === 1 ? ' sida' : ' sidor');
+      let scale = 0, token = 0;
+      const fitScale = async () => { const p1 = await doc.getPage(1); const vp = p1.getViewport({ scale: 1 }); return Math.max(0.3, Math.min(4, (box.clientWidth - 24) / vp.width)); };
+      const draw = async () => {
+        const my = ++token; box.innerHTML = '';
+        body.querySelector('.mf-pdf-zoom').textContent = Math.round(scale * 100) + ' %';
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        for (let n = 1; n <= doc.numPages; n++) {
+          if (my !== token || pv._i !== idx) return;
+          const page = await doc.getPage(n);
+          const vp = page.getViewport({ scale });
+          const c = document.createElement('canvas');
+          c.width = Math.floor(vp.width * dpr); c.height = Math.floor(vp.height * dpr);
+          c.style.width = Math.floor(vp.width) + 'px'; c.style.height = Math.floor(vp.height) + 'px';
+          box.appendChild(c);
+          await page.render({ canvasContext: c.getContext('2d'), viewport: vp, transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null }).promise;
+        }
+      };
+      scale = await fitScale(); await draw();
+      body.querySelector('.mf-pdf-tools').addEventListener('click', async (e) => {
+        const z = e.target.closest('[data-z]'); if (!z) return;
+        if (z.dataset.z === '+') scale = Math.min(5, scale * 1.25);
+        if (z.dataset.z === '-') scale = Math.max(0.25, scale / 1.25);
+        if (z.dataset.z === 'fit') scale = await fitScale();
+        draw();
+      });
+    } catch (err) {
+      if (pv._i !== idx) return;
+      // Reserv: webbläsarens egen PDF-visare
+      body.innerHTML = `<iframe title="PDF" src="${esc(url)}#view=FitH"></iframe>`;
+    }
+  }
+
   function msgFor(f, t) {
     const cad = t.kind === 'cad';
     return `<div class="mf-preview-msg">
